@@ -1,0 +1,847 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Books World - Book Marketplace</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:#fff8ef;color:#29213c
+}
+header{
+ background:linear-gradient(120deg,#38205f,#9254ae);
+ color:white;padding:25px;text-align:center
+}
+header h1{font-size:36px;margin:5px}
+nav{
+ background:#26183f;padding:14px;text-align:center;
+ position:sticky;top:0;z-index:10
+}
+nav a{
+ color:white;text-decoration:none;margin:9px;
+ font-weight:bold;display:inline-block
+}
+nav a:hover{color:#ffce70}
+.hero{
+ text-align:center;padding:45px 15px;
+ background:#f0e5ff
+}
+.hero h2{font-size:32px;color:#56318d}
+section{padding:25px 5%}
+h2{text-align:center;color:#613d91}
+button{
+ background:#7041a5;color:white;border:0;
+ padding:10px 15px;border-radius:7px;
+ cursor:pointer;margin:4px
+}
+button:hover{background:#4c287e}
+input,select,textarea{
+ padding:11px;margin:6px;border:1px solid #ccc;
+ border-radius:6px;max-width:100%
+}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+ gap:20px
+}
+.card{
+ background:white;border-radius:12px;padding:15px;
+ text-align:center;box-shadow:0 3px 12px #0002
+}
+.cover{
+ height:145px;border-radius:8px;
+ display:flex;align-items:center;justify-content:center;
+ color:white;font-size:22px;font-weight:bold;
+ padding:12px;
+ background:linear-gradient(135deg,#65439a,#d17b9b)
+}
+.green{background:linear-gradient(135deg,#175b48,#9bbd72)}
+.orange{background:linear-gradient(135deg,#a34e28,#edb65c)}
+.blue{background:linear-gradient(135deg,#24518a,#70b9d4)}
+.price{font-size:20px;color:#178052;font-weight:bold}
+.description{text-align:left;line-height:1.6}
+.tag{
+ background:#eee4ff;padding:5px 9px;
+ border-radius:15px;font-size:12px
+}
+.panel{
+ background:white;padding:20px;border-radius:12px;
+ margin:15px auto;max-width:850px;
+ box-shadow:0 3px 12px #0001
+}
+.panel input,.panel textarea,.panel select{width:95%}
+.filters{text-align:center;margin:20px}
+footer{
+ background:#26183f;color:white;text-align:center;padding:25px
+}
+.story-grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+ gap:20px
+}
+.story-card{
+ background:white;padding:18px;border-radius:12px;
+ text-align:center;box-shadow:0 3px 12px #0002
+}
+.story-icon{font-size:48px}
+.story-content{
+ display:none;background:#f4eaff;padding:15px;
+ border-radius:10px;margin-top:10px;text-align:left;line-height:1.7
+}
+.story-content.show{display:block}
+audio{width:100%;margin-top:10px}
+.small{font-size:13px;color:#666}
+#qrModal{
+ display:none;position:fixed;inset:0;
+ background:#0009;z-index:20;
+ align-items:center;justify-content:center
+}
+#qrBox{
+ background:white;padding:25px;border-radius:12px;
+ text-align:center;max-width:90%
+}
+#qrCode{display:flex;justify-content:center;margin:15px}
+#toast{color:green;font-weight:bold}
+@media(max-width:600px){
+ nav a{margin:6px}.hero h2{font-size:25px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>📚 BOOKS WORLD</h1>
+<p>Read • Buy • Sell • Exchange • Listen</p>
+<p>Your Favourite Online Book Community</p>
+</header>
+
+<nav>
+<a href="#home">Home</a>
+<a href="#books">Books</a>
+<a href="#stories">Stories</a>
+<a href="#audio">Audio</a>
+<a href="#sell">Sell Books</a>
+<a href="#wishlist">Wishlist</a>
+<a href="#orders">Orders</a>
+<a href="#account">Login</a>
+</nav>
+
+<div class="hero" id="home">
+<h2>Welcome to Books World!</h2>
+<p>Find your favourite engineering, educational and story books.</p>
+<p>📖 Every Book Has a New Story!</p>
+<button onclick="location.href='#books'">Explore Books</button>
+</div>
+
+<!-- BOOK COLLECTION -->
+<section id="books">
+<h2>🌟 Explore Our Book Collection</h2>
+
+<div class="filters">
+<input id="search" placeholder="Search books..." oninput="filterBooks()">
+
+<select id="categoryFilter" onchange="filterBooks()">
+<option value="">All Categories</option>
+<option>Engineering</option>
+<option>Programming</option>
+<option>School</option>
+<option>Story</option>
+<option>Self Development</option>
+<option>Telugu</option>
+</select>
+
+<select id="locationFilter" onchange="filterBooks()">
+<option value="">All Locations</option>
+<option>Kadapa</option>
+<option>Kurnool</option>
+<option>Anantapur</option>
+</select>
+
+<select id="conditionFilter" onchange="filterBooks()">
+<option value="">All Conditions</option>
+<option>New</option>
+<option>Used</option>
+</select>
+</div>
+
+<div class="grid" id="bookList"></div>
+</section>
+
+<!-- WISHLIST -->
+<section id="wishlist">
+<h2>❤️ My Wishlist</h2>
+<div class="grid" id="wishlistList"></div>
+</section>
+
+<!-- BOOK REVIEWS -->
+<section id="reviews">
+<h2>⭐ Book Ratings & Reviews</h2>
+<div class="panel">
+<h3>Write a Review</h3>
+<select id="reviewBook"></select>
+<select id="reviewRating">
+<option value="5">⭐⭐⭐⭐⭐ - Excellent</option>
+<option value="4">⭐⭐⭐⭐ - Very Good</option>
+<option value="3">⭐⭐⭐ - Good</option>
+<option value="2">⭐⭐ - Average</option>
+<option value="1">⭐ - Poor</option>
+</select>
+<textarea id="reviewText" placeholder="Write your review..." rows="3"></textarea>
+<button onclick="addReview()">Submit Review</button>
+</div>
+<div class="panel" id="reviewList">
+<h3>Customer Reviews</h3>
+<p>No reviews yet.</p>
+</div>
+</section>
+
+<!-- QR CODE -->
+<div id="qrModal">
+<div id="qrBox">
+<h3>📱 Book QR Code</h3>
+<div id="qrCode"></div>
+<p id="qrTitle"></p>
+<button onclick="closeQR()">Close</button>
+</div>
+</div>
+
+<!-- STORIES -->
+<section id="stories">
+<h2>📚 Children's Story Books</h2>
+<div class="story-grid">
+
+<div class="story-card">
+<div class="story-icon">🦁</div>
+<h3>The Lion and the Mouse</h3>
+<p>A little mouse helps a mighty lion.</p>
+<button onclick="readStory('lion')">Read Story</button>
+<div class="story-content" id="lion">
+<p>Once a lion was sleeping in a forest. A little mouse ran over him and woke him up. The lion caught the mouse, but later released it.</p>
+<p>One day the lion was trapped in a net. The mouse came and chewed the ropes to free him.</p>
+<b>Moral: Kindness is never wasted.</b>
+</div>
+</div>
+
+<div class="story-card">
+<div class="story-icon">🐢</div>
+<h3>The Tortoise and the Hare</h3>
+<p>A race between a slow tortoise and a fast hare.</p>
+<button onclick="readStory('tortoise')">Read Story</button>
+<div class="story-content" id="tortoise">
+<p>A hare laughed at a slow tortoise. They decided to race. The hare ran ahead and slept under a tree. The tortoise kept walking and won the race.</p>
+<b>Moral: Slow and steady wins the race.</b>
+</div>
+</div>
+
+<div class="story-card">
+<div class="story-icon">🐜</div>
+<h3>The Ant and the Grasshopper</h3>
+<p>A story about working hard and planning.</p>
+<button onclick="readStory('ant')">Read Story</button>
+<div class="story-content" id="ant">
+<p>An ant collected food during summer. A grasshopper played all day. When winter came, the ant had food but the grasshopper was hungry.</p>
+<b>Moral: Prepare for the future.</b>
+</div>
+</div>
+
+<div class="story-card">
+<div class="story-icon">⭐</div>
+<h3>The Little Star</h3>
+<p>A little star learns that everyone is special.</p>
+<button onclick="readStory('star')">Read Story</button>
+<div class="story-content" id="star">
+<p>A tiny star thought it was too small to shine. One night a child saw it and felt happy. The star understood that even small things can bring happiness.</p>
+<b>Moral: Everyone is special.</b>
+</div>
+</div>
+
+</div>
+</section>
+
+<!-- AUDIO BOOKS -->
+<section id="audio">
+<h2>🎧 Audio Books</h2>
+<div class="grid">
+<div class="card">
+<h3>Children's Stories</h3>
+<a target="_blank" href="https://www.youtube.com/results?search_query=children+stories+audio">Listen on YouTube</a>
+</div>
+<div class="card">
+<h3>Motivational Books</h3>
+<a target="_blank" href="https://www.youtube.com/results?search_query=motivational+audiobooks">Listen on YouTube</a>
+</div>
+<div class="card">
+<h3>English Stories</h3>
+<a target="_blank" href="https://www.youtube.com/results?search_query=english+stories+audio">Listen on YouTube</a>
+</div>
+</div>
+
+<div class="panel">
+<h3>Upload Audio Book</h3>
+<input type="file" id="audioFile" accept="audio/*">
+<audio id="player" controls></audio>
+<p class="small">This is a local audio preview, not a public upload.</p>
+</div>
+</section>
+
+<!-- SELL AND EXCHANGE -->
+<section id="sell">
+<h2>🤝 Sell or Exchange Your Book</h2>
+<div class="panel">
+<form id="sellForm">
+<input id="bookName" placeholder="Book Name" required>
+<input id="author" placeholder="Author Name">
+<select id="newCategory">
+<option>Engineering</option>
+<option>Programming</option>
+<option>School</option>
+<option>Story</option>
+<option>Self Development</option>
+<option>Telugu</option>
+</select>
+<select id="bookType">
+<option>Sell</option>
+<option>Exchange</option>
+<option>Free</option>
+</select>
+<input id="cost" type="number" placeholder="Book Price ₹" min="0" required>
+<select id="bookCondition">
+<option>New</option>
+<option>Used</option>
+</select>
+<select id="bookLocation">
+<option>Kadapa</option>
+<option>Kurnool</option>
+<option>Anantapur</option>
+</select>
+<input id="phone" placeholder="WhatsApp Number with country code" required>
+<textarea id="description" placeholder="Detailed book description" required></textarea>
+<button type="submit">Add Book</button>
+</form>
+</div>
+</section>
+
+<!-- ORDER TRACKING -->
+<section id="orders">
+<h2>📦 Order Tracking</h2>
+<div class="panel">
+<p>Enter your order ID to check the sample order status.</p>
+<input id="orderId" placeholder="Enter Order ID">
+<button onclick="trackOrder()">Track Order</button>
+<div id="orderResult"></div>
+</div>
+</section>
+
+<!-- LOGIN -->
+<section id="account">
+<h2>👤 Register / Login</h2>
+<div class="panel">
+<h3>Create Account</h3>
+<form id="register">
+<input id="username" placeholder="Full Name" required>
+<input id="regphone" placeholder="Phone Number" required>
+<input id="email" type="email" placeholder="Email" required>
+<input id="password" type="password" placeholder="Password" required>
+<button type="submit">Register</button>
+</form>
+<hr>
+<h3>Login</h3>
+<form id="login">
+<input id="loginid" placeholder="Phone or Email" required>
+<input id="loginpass" type="password" placeholder="Password" required>
+<button type="submit">Login</button>
+</form>
+<p id="status">Not logged in</p>
+</div>
+</section>
+
+<footer>
+<h2>📚 BOOKS WORLD</h2>
+<p>Read More • Share More • Grow More</p>
+<p>Buy • Sell • Exchange • Listen</p>
+<p>Kadapa | Kurnool | Anantapur</p>
+<p>Student Book Community</p>
+</footer>
+
+<script>
+
+// BOOK DATABASE
+const books=[
+{
+id:"BW001",name:"How to Treat Him",category:"Self Development",
+price:180,location:"Kadapa",condition:"New",
+description:"Learn about understanding, kindness, trust, emotional support and communication in relationships.",
+color:""
+},
+{
+id:"BW002",name:"How to Treat Her",category:"Self Development",
+price:180,location:"Anantapur",condition:"Used",
+description:"Explore healthy relationships, mutual respect, understanding, care and effective communication.",
+color:""
+},
+{
+id:"BW003",name:"One Minute Manager",category:"Self Development",
+price:220,location:"Kadapa",condition:"New",
+description:"Learn goal setting, management skills, leadership, positive feedback and effective decision-making.",
+color:"green"
+},
+{
+id:"BW004",name:"Positive Attitude",category:"Self Development",
+price:150,location:"Kurnool",condition:"New",
+description:"Develop confidence, optimism, motivation and a positive approach to everyday challenges.",
+color:"orange"
+},
+{
+id:"BW005",name:"Laziness",category:"Self Development",
+price:120,location:"Kadapa",condition:"Used",
+description:"Understand procrastination and learn how to build productive habits and manage your time.",
+color:"green"
+},
+{
+id:"BW006",name:"Children's Story Books",category:"Story",
+price:100,location:"Anantapur",condition:"New",
+description:"Enjoy colourful stories, bedtime adventures, interesting characters and moral lessons.",
+color:"blue"
+},
+{
+id:"BW007",name:"Drawing and Colouring",category:"School",
+price:90,location:"Kadapa",condition:"New",
+description:"Practise drawing, sketching, colouring and creative activities for children.",
+color:"orange"
+},
+{
+id:"BW008",name:"Python Programming",category:"Programming",
+price:250,location:"Kurnool",condition:"New",
+description:"Learn Python syntax, variables, data types, conditions, loops, functions, modules and practical programming projects.",
+color:"blue"
+},
+{
+id:"BW009",name:"Data Structures",category:"Engineering",
+price:300,location:"Kadapa",condition:"New",
+description:"Study arrays, linked lists, stacks, queues, trees, graphs and searching and sorting algorithms. Useful for writing efficient programs and solving computational problems.",
+color:""
+},
+{
+id:"BW010",name:"Database Management Systems",category:"Engineering",
+price:280,location:"Anantapur",condition:"New",
+description:"Learn database concepts, ER diagrams, SQL queries, primary and foreign keys, normalization, transactions and database security. Useful for designing and managing organized data.",
+color:"green"
+},
+{
+id:"BW011",name:"Computer Networks",category:"Engineering",
+price:260,location:"Kadapa",condition:"Used",
+description:"Understand network models, OSI and TCP/IP layers, IP addressing, routing, switching, protocols and network security. Useful for understanding how computers communicate.",
+color:"blue"
+},
+{
+id:"BW012",name:"AI and Machine Learning",category:"Engineering",
+price:350,location:"Kurnool",condition:"New",
+description:"Learn artificial intelligence, supervised and unsupervised learning, regression, classification, clustering, neural networks and practical applications. Useful for building intelligent prediction systems.",
+color:""
+},
+{
+id:"BW013",name:"Atomic Habits",category:"Self Development",
+price:250,location:"Kadapa",condition:"New",
+description:"Learn how small daily habits can create lasting improvements in personal and professional life.",
+color:"green"
+},
+{
+id:"BW014",name:"Wings of Fire",category:"Self Development",
+price:180,location:"Kurnool",condition:"Used",
+description:"The autobiography of Dr. A.P.J. Abdul Kalam. Learn about education, ambition, science, hard work and the journey to success.",
+color:"orange"
+},
+{
+id:"BW015",name:"Rich Dad Poor Dad",category:"Self Development",
+price:200,location:"Anantapur",condition:"New",
+description:"Explore financial education, saving, assets, liabilities and basic money management concepts.",
+color:"blue"
+},
+{
+id:"BW016",name:"The Alchemist",category:"Story",
+price:150,location:"Kadapa",condition:"Used",
+description:"A fictional adventure about a young shepherd following his dreams and discovering courage and purpose.",
+color:""
+},
+{
+id:"BW017",name:"Panchatantra Stories",category:"Story",
+price:100,location:"Kurnool",condition:"New",
+description:"Traditional animal stories that teach wisdom, friendship, intelligence and moral values.",
+color:"orange"
+},
+{
+id:"BW018",name:"Harry Potter",category:"Story",
+price:220,location:"Anantapur",condition:"Used",
+description:"A fantasy adventure about friendship, courage, magic and the struggle between good and evil.",
+color:"blue"
+},
+{
+id:"BW019",name:"Operating Systems",category:"Engineering",
+price:300,location:"Kadapa",condition:"New",
+description:"Understand process management, CPU scheduling, memory management, file systems, deadlocks and operating system security. Useful for understanding how computers manage hardware and software resources.",
+color:"green"
+},
+{
+id:"BW020",name:"Object Oriented Programming with Java",category:"Programming",
+price:280,location:"Kurnool",condition:"New",
+description:"Learn Java classes, objects, inheritance, polymorphism, abstraction, encapsulation, exception handling and practical application development.",
+color:"orange"
+},
+{
+id:"BW021",name:"Software Engineering",category:"Engineering",
+price:320,location:"Anantapur",condition:"New",
+description:"Study software development life cycles, requirements analysis, software design, testing, maintenance, project management and quality assurance. Useful for developing reliable software projects.",
+color:"blue"
+},
+{
+id:"BW022",name:"Computer Organization",category:"Engineering",
+price:290,location:"Kadapa",condition:"Used",
+description:"Learn computer architecture, CPU components, memory hierarchy, instruction cycles, input/output systems and data representation. Useful for understanding how computer hardware works.",
+color:""
+},
+{
+id:"BW023",name:"Telugu Children's Stories",category:"Telugu",
+price:100,location:"Kadapa",condition:"New",
+description:"Enjoy simple Telugu stories, traditional tales, moral lessons and reading practice for children.",
+color:"orange"
+},
+{
+id:"BW024",name:"Telugu Moral Stories",category:"Telugu",
+price:120,location:"Kurnool",condition:"New",
+description:"A collection of Telugu moral stories that teach honesty, kindness, courage and good values.",
+color:"green"
+}
+];
+
+let wishlist=JSON.parse(localStorage.getItem("bwWishlist")||"[]");
+let reviews=JSON.parse(localStorage.getItem("bwReviews")||"[]");
+let listings=JSON.parse(localStorage.getItem("bwListings")||"[]");
+
+function allBooks(){
+return [...books,...listings];
+}
+
+// DISPLAY BOOKS
+function displayBooks(items){
+const container=document.getElementById("bookList");
+container.innerHTML="";
+
+if(items.length===0){
+container.innerHTML="<p>No books found.</p>";
+return;
+}
+
+items.forEach(book=>{
+const card=document.createElement("div");
+card.className="card";
+
+const cover=document.createElement("div");
+cover.className="cover "+(book.color||"");
+cover.textContent=book.name;
+
+const title=document.createElement("h3");
+title.textContent=book.name;
+
+const desc=document.createElement("p");
+desc.className="description";
+desc.textContent=book.description;
+
+const price=document.createElement("div");
+price.className="price";
+price.textContent="₹"+book.price;
+
+const info=document.createElement("p");
+info.innerHTML='<span class="tag">'+book.category+'</span> <span class="tag">'+book.condition+'</span>';
+
+const location=document.createElement("p");
+location.textContent="📍 "+book.location;
+
+const id=document.createElement("p");
+id.className="small";
+id.textContent="Book ID: "+book.id;
+
+const buy=document.createElement("button");
+buy.textContent="Contact Seller";
+buy.onclick=()=>contactSeller(book);
+
+const wish=document.createElement("button");
+wish.textContent=wishlist.includes(book.id)?"❤️ Saved":"♡ Wishlist";
+wish.onclick=()=>toggleWishlist(book.id);
+
+const qr=document.createElement("button");
+qr.textContent="📱 QR Code";
+qr.onclick=()=>showQR(book);
+
+card.append(cover,title,desc,price,info,location,id,buy,wish,qr);
+container.appendChild(card);
+});
+}
+
+// SEARCH AND FILTER
+function filterBooks(){
+let search=document.getElementById("search").value.toLowerCase();
+let category=document.getElementById("categoryFilter").value;
+let location=document.getElementById("locationFilter").value;
+let condition=document.getElementById("conditionFilter").value;
+
+let result=allBooks().filter(book=>
+(book.name.toLowerCase().includes(search)||
+book.description.toLowerCase().includes(search))&&
+(!category||book.category===category)&&
+(!location||book.location===location)&&
+(!condition||book.condition===condition)
+);
+
+displayBooks(result);
+}
+
+// WHATSAPP CONTACT
+function contactSeller(book){
+const seller=book.phone;
+
+if(!seller){
+alert("Seller WhatsApp number is not available for this sample book.");
+return;
+}
+
+let number=seller.replace(/\D/g,"");
+let message=encodeURIComponent("Hello, I am interested in "+book.name+
+". Is this book available?");
+
+window.open("https://wa.me/"+number+"?text="+message,"_blank");
+}
+
+// WISHLIST
+function toggleWishlist(id){
+if(wishlist.includes(id)){
+wishlist=wishlist.filter(x=>x!==id);
+}else{
+wishlist.push(id);
+}
+
+localStorage.setItem("bwWishlist",JSON.stringify(wishlist));
+displayWishlist();
+filterBooks();
+}
+
+function displayWishlist(){
+let container=document.getElementById("wishlistList");
+container.innerHTML="";
+
+let items=allBooks().filter(book=>wishlist.includes(book.id));
+
+if(!items.length){
+container.innerHTML="<p>Your wishlist is empty.</p>";
+return;
+}
+
+items.forEach(book=>{
+let div=document.createElement("div");
+div.className="card";
+let h=document.createElement("h3");
+h.textContent=book.name;
+let p=document.createElement("p");
+p.textContent="₹"+book.price+" | "+book.location;
+let b=document.createElement("button");
+b.textContent="Remove";
+b.onclick=()=>toggleWishlist(book.id);
+div.append(h,p,b);
+container.appendChild(div);
+});
+}
+
+// QR CODE
+function showQR(book){
+document.getElementById("qrModal").style.display="flex";
+document.getElementById("qrTitle").textContent=book.name+" - "+book.id;
+let box=document.getElementById("qrCode");
+box.innerHTML="";
+
+if(typeof QRCode==="undefined"){
+box.textContent="QR library could not load. Check your internet connection.";
+return;
+}
+
+new QRCode(box,{
+text:"Books World | "+book.id+" | "+book.name+" | ₹"+book.price,
+width:180,
+height:180
+});
+}
+
+function closeQR(){
+document.getElementById("qrModal").style.display="none";
+}
+
+// REVIEWS
+function updateReviewOptions(){
+let select=document.getElementById("reviewBook");
+select.innerHTML="";
+allBooks().forEach(book=>{
+let option=document.createElement("option");
+option.value=book.id;
+option.textContent=book.name;
+select.appendChild(option);
+});
+}
+
+function addReview(){
+let id=document.getElementById("reviewBook").value;
+let book=allBooks().find(b=>b.id===id);
+let rating=document.getElementById("reviewRating").value;
+let message=document.getElementById("reviewText").value.trim();
+
+if(!message){
+alert("Please write your review.");
+return;
+}
+
+reviews.push({
+book:book.name,
+rating:rating,
+message:message
+});
+
+localStorage.setItem("bwReviews",JSON.stringify(reviews));
+document.getElementById("reviewText").value="";
+displayReviews();
+alert("Review added!");
+}
+
+function displayReviews(){
+let box=document.getElementById("reviewList");
+box.innerHTML="<h3>Customer Reviews</h3>";
+
+if(reviews.length===0){
+box.innerHTML+="<p>No reviews yet.</p>";
+return;
+}
+
+reviews.forEach(review=>{
+let div=document.createElement("div");
+div.className="story";
+let h=document.createElement("h4");
+h.textContent=review.book;
+let stars=document.createElement("p");
+stars.textContent="⭐".repeat(Number(review.rating));
+let p=document.createElement("p");
+p.textContent=review.message;
+div.append(h,stars,p);
+box.appendChild(div);
+});
+}
+
+// ADD BOOK FOR SELL OR EXCHANGE
+document.getElementById("sellForm").addEventListener("submit",function(e){
+e.preventDefault();
+
+let id="BW"+Date.now().toString().slice(-8);
+
+let book={
+id:id,
+name:document.getElementById("bookName").value.trim(),
+author:document.getElementById("author").value.trim(),
+category:document.getElementById("newCategory").value,
+type:document.getElementById("bookType").value,
+price:Number(document.getElementById("cost").value),
+condition:document.getElementById("bookCondition").value,
+location:document.getElementById("bookLocation").value,
+phone:document.getElementById("phone").value.trim(),
+description:document.getElementById("description").value.trim(),
+color:"blue"
+};
+
+if(!/^\+?[0-9]{10,15}$/.test(book.phone.replace(/[\s-]/g,""))){
+alert("Enter a valid phone number with country code, for example +919876543210.");
+return;
+}
+
+listings.push(book);
+localStorage.setItem("bwListings",JSON.stringify(listings));
+
+this.reset();
+filterBooks();
+updateReviewOptions();
+alert("Your book has been listed successfully!");
+});
+
+// ORDER TRACKING DEMO
+function trackOrder(){
+let id=document.getElementById("orderId").value.trim();
+let result=document.getElementById("orderResult");
+
+if(!id){
+result.textContent="Please enter an order ID.";
+return;
+}
+
+result.innerHTML=
+"<h3>Order: "+id+"</h3>"+
+"<p>🟢 Order received</p>"+
+"<p>🟡 Preparing for dispatch</p>"+
+"<p>⚪ Out for delivery</p>"+
+"<p>⚪ Delivered</p>"+
+"<p class='small'>This is a demonstration tracker, not a live delivery update.</p>";
+}
+
+// STORIES
+function readStory(id){
+document.getElementById(id).classList.toggle("show");
+}
+
+// AUDIO PREVIEW
+document.getElementById("audioFile").addEventListener("change",function(){
+if(this.files[0]){
+document.getElementById("player").src=
+URL.createObjectURL(this.files[0]);
+}
+});
+
+// REGISTRATION DEMO
+document.getElementById("register").addEventListener("submit",function(e){
+e.preventDefault();
+
+let user={
+name:document.getElementById("username").value,
+phone:document.getElementById("regphone").value,
+email:document.getElementById("email").value,
+password:document.getElementById("password").value
+};
+
+localStorage.setItem("bwUser",JSON.stringify(user));
+alert("Registration successful!");
+this.reset();
+});
+
+// LOGIN DEMO
+document.getElementById("login").addEventListener("submit",function(e){
+e.preventDefault();
+
+let user=JSON.parse(localStorage.getItem("bwUser")||"null");
+let id=document.getElementById("loginid").value;
+let pass=document.getElementById("loginpass").value;
+
+if(user&&(id===user.phone||id===user.email)&&pass===user.password){
+document.getElementById("status").textContent="Welcome "+user.name+"!";
+}else{
+alert("Invalid login. Please register first.");
+}
+});
+
+// INITIAL LOAD
+displayBooks(books);
+displayWishlist();
+displayReviews();
+updateReviewOptions();
+
+</script>
+</body>
+</html>
+```
+```
